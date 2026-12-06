@@ -36,4 +36,7 @@ jobs:
       - run: cargo +nightly-2026-10-01 fetch --locked --manifest-path fuzz/Cargo.toml
       - name: Fuzz for 5 minutes
         # A crash fails the job; libFuzzer prints the input that caused it.
-        run: cargo +nightly-2026-10-01 fuzz run ${{ matrix.target }} -- -max_total_time=300
+        # The target is named because cargo-fuzz defaults to the target it
+        # was itself built for, and install-action installs its musl build,
+        # where AddressSanitizer cannot link against the static libc.
+        run: cargo +nightly-2026-10-01 fuzz run --target x86_64-unknown-linux-gnu ${{ matrix.target }} -- -max_total_time=300
